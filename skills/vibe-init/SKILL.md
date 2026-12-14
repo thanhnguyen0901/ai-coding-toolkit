@@ -7,6 +7,8 @@ description: Bootstrap lean AI coding guidance in one Git project or a parent fo
 
 ## Resolve scope before asking questions
 
+When Python 3 is available, run the installed skill's bundled `scripts/discover.py` with the opened directory as its argument (add `--workspace` for explicit workspace mode). Read its JSON locally. Stop on error or mode `none`, report skipped candidates, and keep absolute paths out of generated notes. When Python is unavailable, apply the equivalent Git discovery rules below.
+
 Use the opened directory as the boundary. Never initialize the toolkit itself by accident. If there are several unrelated VS Code roots and no explicit parent, ask which parent. A single open folder containing several child repos is unambiguous.
 
 - Run git rev-parse --show-toplevel at the opened directory. Inside a Git project, use that Git root in single mode. Never traverse an enclosing project in response to an explicit workspace request. Warn if the intended local parent is tracked by Git and stop before writing.
