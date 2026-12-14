@@ -1,6 +1,6 @@
 # AI Coding Toolkit
 
-Set up Codex in a new or existing Git repository with one prompt. The [vibe-init skill](skills/vibe-init/SKILL.md) inspects the project, writes a short `AGENTS.md`, and creates two project-specific skills for feature work and bug fixes.
+Set up Codex in a Git repository or a folder of sibling repositories with one prompt. The [vibe-init skill](skills/vibe-init/SKILL.md) inspects the project, writes a short `AGENTS.md`, and creates scoped workflows for implementation, debugging, impact analysis and diagrams.
 
 Install once per machine. Setup runs in your Codex session and uses your usual Codex allowance. No separate API key, GitHub MCP server, or background service is required.
 
@@ -12,9 +12,25 @@ Install once per machine. Setup runs in your Codex session and uses your usual C
    $skill-installer Install https://github.com/thanhnguyen0901/ai-coding-toolkit/tree/main/skills/vibe-init as a user skill.
    ```
 
-2. Open the root of your target Git repository. Type `/skills` to check that `vibe-init` is available. Restart Codex if needed.
+2. Open your Git root or the parent folder containing your repositories. Type `/skills` to check that `vibe-init` is available. Restart Codex if needed.
 3. Send `$vibe-init preview` to inspect the proposed files, detected stack, and build commands without writing files.
 4. Send `$vibe-init` to create missing files. Review them before committing, then start a new Codex session in the project.
+
+## Multiple repositories in VS Code
+
+Open the parent directory as a single folder. Keep the toolkit clone elsewhere. With two or more immediate Git roots, preview covers all roots automatically. Use explicit workspace mode even with a single child to keep configuration at the parent.
+
+1. Send `$vibe-init workspace local preview`. Check the repository count and evidence. No files should change.
+2. Send `$vibe-init workspace local`. Inspect the parent AGENTS.md, .ai/repository-map.md, .ai/repositories/ and .agents/skills/. Child working trees should be unchanged.
+3. Start a new session. Try `$vibe-impact Trace the product search request across repositories`. If project skills are missing from the picker, reference the matching SKILL.md under .agents/skills/ directly.
+
+To upgrade an installed copy, ask Codex to compare the installed vibe-init/SKILL.md against [main](skills/vibe-init/SKILL.md), back up local edits outside skill directories and update the existing location. Avoid duplicate copies. Restart Codex.
+
+## Optional tools
+
+- Install the [diagram-design skill](skills/diagram-design/SKILL.md) once for richer diagrams with evidence. Send `$skill-installer Install https://github.com/thanhnguyen0901/ai-coding-toolkit/tree/main/skills/diagram-design` before setup. Try `$diagram-design Draw the search request as a Mermaid sequence diagram`. Setup creates a lightweight fallback when no user copy is available.
+- [Graphify](https://github.com/Graphify-Labs/graphify) helps with repeated dependency queries. Install separately with `uv tool install graphifyy` if approved. Check `graphify extract --help` before indexing. Use code-only mode, limit inputs and keep output outside child repos. Treat graphs and logs as private project data.
+- Prefer the existing [Playwright](https://github.com/microsoft/playwright) test suite for UI changes. Setup does not install extensions or MCP servers.
 
 ## Choose a setup mode
 
@@ -22,7 +38,7 @@ Install once per machine. Setup runs in your Codex session and uses your usual C
 | --- | --- |
 | `$vibe-init preview` | Show the plan and any conflicts without writing files. |
 | `$vibe-init minimal` | Create only AGENTS.md if missing. |
-| `$vibe-init` | Create the project guide and both workflow skills if missing. |
+| `$vibe-init` | Create the project guide and missing workflow skills if missing. |
 | `$vibe-init Planned stack: .NET 8, React, PostgreSQL` | Record the intended stack in an empty Git repo without inventing commands. |
 
 ## What gets created
@@ -45,7 +61,7 @@ $vibe-fix Changing filters on page 3 should reset the product list to page 1.
 
 ## Verify the result
 
-Run `git status --short -uall` before and after setup. Inspect new files directly because plain `git diff` omits untracked files. Compare suggested commands with project manifests and CI workflows. Setup does not run those commands.
+For each Git root, run `git status --short -uall` before and after setup. Inspect new files directly because plain `git diff` omits untracked files. Compare suggested commands with project manifests and CI workflows. Setup does not run those commands.
 
 The skill instructs Codex to skip existing files and symlinks, leave application code untouched, and avoid installs, staging, and commits. Run it twice in a test repo to check that the second pass leaves files unchanged. To refresh an existing guide after scaffolding, request a separate edit.
 
