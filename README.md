@@ -1,60 +1,77 @@
 # AI Coding Toolkit
 
-Mở một repo trong VS Code và gọi `$vibe-init` từ Codex để tạo hướng dẫn theo cấu trúc dự án. Đây là skill Markdown do Codex thực thi. Không cần GitHub MCP, API key riêng hay dịch vụ chạy nền. Mỗi lần gọi vẫn dùng hạn mức Codex.
+Set up Codex in a new or existing Git repository with one prompt. The [vibe-init skill](skills/vibe-init/SKILL.md) inspects the project, writes a short `AGENTS.md`, and creates two project-specific skills for feature work and bug fixes.
 
-## Cài một lần trên mỗi máy
+Install once per machine. Setup runs in your Codex session and uses your usual Codex allowance. No separate API key, GitHub MCP server, or background service is required.
 
-Trong Codex, gửi yêu cầu sau khi máy có quyền đọc repo riêng tư này.
+## Quick start
+
+1. Open Codex in VS Code and send this prompt.
+
+   ```text
+   $skill-installer Install https://github.com/thanhnguyen0901/ai-coding-toolkit/tree/main/skills/vibe-init as a user skill.
+   ```
+
+2. Open the root of your target Git repository. Type `/skills` to check that `vibe-init` is available. Restart Codex if needed.
+3. Send `$vibe-init preview` to inspect the proposed files, detected stack, and build commands without writing files.
+4. Send `$vibe-init` to create missing files. Review them before committing, then start a new Codex session in the project.
+
+## Choose a setup mode
+
+| Prompt | Expected behavior |
+| --- | --- |
+| `$vibe-init preview` | Show the plan and any conflicts without writing files. |
+| `$vibe-init minimal` | Create only AGENTS.md if missing. |
+| `$vibe-init` | Create the project guide and both workflow skills if missing. |
+| `$vibe-init Planned stack: .NET 8, React, PostgreSQL` | Record the intended stack in an empty Git repo without inventing commands. |
+
+## What gets created
+
+| File | Purpose |
+| --- | --- |
+| `AGENTS.md` | Describe the layout, conventions, and commands supported by repository evidence. |
+| `.agents/skills/vibe-feature/SKILL.md` | Map acceptance criteria to implementation steps and tests. |
+| `.agents/skills/vibe-fix/SKILL.md` | Reproduce a defect, trace its cause, and check for regressions. |
+
+Try these prompts in separate tasks after setup.
 
 ```text
-$skill-installer Install https://github.com/thanhnguyen0901/ai-coding-toolkit/tree/main/skills/vibe-init as a user skill.
+$vibe-feature Add product search by name. Show an empty state when nothing matches.
 ```
 
-Nếu installer chưa có quyền GitHub, dùng Git đã đăng nhập trên máy. Chạy trong thư mục chứa các repo cá nhân, bên ngoài project đích.
+```text
+$vibe-fix Changing filters on page 3 should reset the product list to page 1.
+```
 
-### macOS hoặc Linux
+## Verify the result
+
+Run `git status --short -uall` before and after setup. Inspect new files directly because plain `git diff` omits untracked files. Compare suggested commands with project manifests and CI workflows. Setup does not run those commands.
+
+The skill instructs Codex to skip existing files and symlinks, leave application code untouched, and avoid installs, staging, and commits. Run it twice in a test repo to check that the second pass leaves files unchanged. To refresh an existing guide after scaffolding, request a separate edit.
+
+This is a Markdown workflow interpreted by Codex. Results can vary across sessions. Graphify is optional and is never installed by this workflow.
+
+## Manual installation
+
+If the installer is unavailable, clone the toolkit outside your target project. Choose one method and keep any existing installation intact.
+
+### macOS and Linux
 
 ```bash
 git clone https://github.com/thanhnguyen0901/ai-coding-toolkit.git &&
 mkdir -p "$HOME/.agents/skills" &&
-ln -s "$PWD/ai-coding-toolkit/skills/vibe-init" "$HOME/.agents/skills/vibe-init"
+cp -Rn ai-coding-toolkit/skills/vibe-init "$HOME/.agents/skills/"
 ```
-
-Chỉ tạo liên kết khi chưa có thư mục vibe-init. Khi cập nhật, kiểm tra thay đổi trước khi chạy git pull --ff-only trong repo toolkit.
 
 ### Windows PowerShell
 
 ```powershell
 git clone https://github.com/thanhnguyen0901/ai-coding-toolkit.git
+if ($LASTEXITCODE -ne 0) { throw "Clone failed" }
 New-Item -ItemType Directory -Force "$HOME/.agents/skills" | Out-Null
 if (!(Test-Path "$HOME/.agents/skills/vibe-init")) {
-  Copy-Item -Recurse ./ai-coding-toolkit/skills/vibe-init "$HOME/.agents/skills/"
+    Copy-Item -Recurse ./ai-coding-toolkit/skills/vibe-init "$HOME/.agents/skills/"
 }
 ```
 
-Bản sao Windows cần cập nhật thủ công. Khởi động lại Codex nếu skill chưa hiện trong /skills. Không dán token vào chat.
-
-## Dùng trong project A
-
-Mở thư mục gốc của một Git repo trong VS Code. Chọn một yêu cầu trong tab Codex.
-
-| Yêu cầu | Kết quả dự kiến |
-| --- | --- |
-| `$vibe-init preview` | Khảo sát và báo kế hoạch, không ghi file |
-| `$vibe-init minimal` | Chỉ tạo AGENTS.md nếu thiếu |
-| `$vibe-init` | Tạo AGENTS.md và hai skill theo dự án |
-| `$vibe-init Dự kiến .NET 8, React, PostgreSQL` | Ghi nhận stack dự kiến nếu repo trống |
-
-Kiểm tra git status --short -uall và đọc file mới trước khi commit. Mở phiên Codex mới để dùng hướng dẫn vừa tạo.
-
-- `$vibe-feature Thêm tìm kiếm sản phẩm theo tên và kiểm tra trường hợp không có kết quả.`
-- `$vibe-fix Khi đổi bộ lọc ở trang 3, danh sách phải trở về trang 1.`
-
-## Kiểm tra nhanh
-
-1. Chạy preview trong repo thử nghiệm. Kiểm tra trạng thái Git không đổi.
-2. Chạy chế độ mặc định. Kiểm tra AGENTS.md và .agents/skills/{vibe-feature,vibe-fix}/SKILL.md. Đối chiếu lệnh build và test với CI hoặc manifest.
-3. Chạy lại và kiểm tra các file có sẵn giữ nguyên. Với repo trống, bổ sung lệnh sau khi tạo source bằng yêu cầu cập nhật riêng.
-4. Kiểm tra không có thay đổi source, cài dependency hoặc commit tự động.
-
-Skill hướng dẫn hành vi của model. Kết quả có thể khác giữa các phiên. Graphify chỉ được đề xuất khi việc truy vết phụ thuộc lặp lại thường xuyên.
+Both methods copy the skill. To update, review upstream changes and compare the installed copy with the latest version before replacing it. Existing project files stay unchanged.
