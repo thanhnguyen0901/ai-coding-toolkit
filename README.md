@@ -24,7 +24,7 @@ Open the parent directory as a single folder. Keep the toolkit clone elsewhere. 
 2. Send `$vibe-init workspace local`. Inspect the parent AGENTS.md, .ai/repository-map.md, .ai/repositories/ and .agents/skills/. Child working trees should be unchanged.
 3. Start a new session. Try `$vibe-impact Trace the product search request across repositories`. If project skills are missing from the picker, reference the matching SKILL.md under .agents/skills/ directly.
 
-To upgrade an installed copy, ask Codex to compare the installed vibe-init/SKILL.md against [main](skills/vibe-init/SKILL.md), back up local edits outside skill directories and update the existing location. Avoid duplicate copies. Restart Codex.
+To upgrade an installed copy, ask Codex to compare the entire installed vibe-init directory against [main](skills/vibe-init), back up local edits outside skill directories and update the existing location. Avoid duplicate copies. Restart Codex.
 
 ## Optional tools
 
@@ -48,6 +48,9 @@ To upgrade an installed copy, ask Codex to compare the installed vibe-init/SKILL
 | `AGENTS.md` | Describe the layout, conventions, and commands supported by repository evidence. |
 | `.agents/skills/vibe-feature/SKILL.md` | Map acceptance criteria to implementation steps and tests. |
 | `.agents/skills/vibe-fix/SKILL.md` | Reproduce a defect, trace its cause, and check for regressions. |
+| `.agents/skills/vibe-impact/SKILL.md` | Trace consumers and contracts across affected roots. |
+| `.agents/skills/diagram-design/SKILL.md` | Generate an evidence-based diagram when the user-level diagram skill is absent. |
+| `.ai/repository-map.md` and `.ai/repositories/<child>.md` | Route workspace tasks to the relevant repositories in standard workspace mode. |
 
 Try these prompts in separate tasks after setup.
 
@@ -76,7 +79,9 @@ If the installer is unavailable, clone the toolkit outside your target project. 
 ```bash
 git clone https://github.com/thanhnguyen0901/ai-coding-toolkit.git &&
 mkdir -p "$HOME/.agents/skills" &&
-cp -Rn ai-coding-toolkit/skills/vibe-init "$HOME/.agents/skills/"
+test ! -e "$HOME/.agents/skills/vibe-init" &&
+test ! -L "$HOME/.agents/skills/vibe-init" &&
+cp -R ai-coding-toolkit/skills/vibe-init "$HOME/.agents/skills/"
 ```
 
 ### Windows PowerShell
@@ -91,3 +96,7 @@ if (!(Test-Path "$HOME/.agents/skills/vibe-init")) {
 ```
 
 Both methods copy the skill. To update, review upstream changes and compare the installed copy with the latest version before replacing it. Existing project files stay unchanged.
+
+## Test repository discovery
+
+From the toolkit checkout, run `python -m unittest discover -s tests -v` with Python 3 and Git on PATH. The suite creates temporary Git repositories and a linked worktree. To inspect an actual folder, run `python skills/vibe-init/scripts/discover.py /path/to/repos --workspace`. The command prints the setup scope. Run the Codex skill to preview or generate the project guidance.
